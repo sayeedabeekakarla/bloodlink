@@ -42,6 +42,7 @@ const eligibilitySchema = z.object({
   lastDonationDate: z.string().max(20).optional().default(''),
   recentIllness: z.enum(['true', 'false']).optional().default('false'),
   onAntibiotics: z.enum(['true', 'false']).optional().default('false'),
+  newToDonation: z.enum(['true', 'false']).optional().default('false'),
 });
 
 const distanceMatrixSchema = z.object({
@@ -155,7 +156,8 @@ async function startServer() {
       res.status(400).json({ error: 'Invalid eligibility parameters.', details: parsed.error.flatten() });
       return;
     }
-    const { age, weightKg, lastDonationDate, recentIllness, onAntibiotics } = parsed.data;
+    const { age, weightKg, lastDonationDate, recentIllness, onAntibiotics, newToDonation } = parsed.data;
+    const isFirstTime = newToDonation === 'true';
     const blockers: string[] = [];
 
     if (age < 18 || age > 65) blockers.push('Age must be between 18 and 65 years.');
@@ -165,7 +167,7 @@ async function startServer() {
 
     let daysRemaining = 0;
     let nextEligibleDate = new Date().toISOString().slice(0, 10);
-    if (lastDonationDate) {
+    if (!isFirstTime && lastDonationDate) {
       const last = new Date(lastDonationDate);
       if (!Number.isNaN(last.getTime())) {
         const next = new Date(last.getTime() + 90 * 24 * 60 * 60 * 1000);
@@ -185,7 +187,9 @@ async function startServer() {
       blockers,
       advice:
         blockers.length === 0
-          ? 'You appear eligible to donate whole blood. Final hemoglobin and blood pressure screening occurs at the blood bank.'
+          ? isFirstTime
+            ? 'Welcome, first-time donor! You appear eligible to donate whole blood. Final hemoglobin and blood pressure screening occurs at the blood bank.'
+            : 'You appear eligible to donate whole blood. Final hemoglobin and blood pressure screening occurs at the blood bank.'
           : 'You are temporarily deferred based on the details provided. Review the guidance below.',
     });
   });

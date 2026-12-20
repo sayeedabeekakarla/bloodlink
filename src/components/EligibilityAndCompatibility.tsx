@@ -18,6 +18,7 @@ export function EligibilityChecker({ defaultAge, defaultLastDonation }: Eligibil
   const [lastDonationDate, setLastDonationDate] = useState(defaultLastDonation || '');
   const [recentIllness, setRecentIllness] = useState(false);
   const [onAntibiotics, setOnAntibiotics] = useState(false);
+  const [newToDonation, setNewToDonation] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{
     eligible: boolean;
@@ -36,6 +37,7 @@ export function EligibilityChecker({ defaultAge, defaultLastDonation }: Eligibil
         lastDonationDate,
         recentIllness: String(recentIllness),
         onAntibiotics: String(onAntibiotics),
+        newToDonation: String(newToDonation),
       });
       const res = await fetch(`/api/eligibility/check?${qs.toString()}`);
       if (res.ok) {
@@ -89,7 +91,7 @@ export function EligibilityChecker({ defaultAge, defaultLastDonation }: Eligibil
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-700 dark:text-slate-300">
+      <div className="mt-3 flex flex-col items-start gap-4 text-xs text-slate-700 dark:text-slate-300">
         <label className="inline-flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
@@ -107,6 +109,15 @@ export function EligibilityChecker({ defaultAge, defaultLastDonation }: Eligibil
             className="accent-[#C62828]"
           />
           Currently taking antibiotics
+        </label>
+        <label className="inline-flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={newToDonation}
+            onChange={(e) => setNewToDonation(e.target.checked)}
+            className="accent-[#C62828]"
+          />
+          New to donation
         </label>
       </div>
 
