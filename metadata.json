@@ -1,0 +1,6 @@
+{
+  "name": "BloodLink",
+  "description": "Smart blood bank finder, donor management, emergency blood request dispatch, and hospital inventory platform connecting donors, patients, blood banks, and administrators.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
